@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuestRPG — Progression personnelle gamifiée</title>
+  <meta name="description" content="Suivez vos quêtes, gagnez de l'XP, montez de niveau et débloquez des succès comme dans un RPG." />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+
+  <!-- Theme color -->
+  <meta name="theme-color" content="#111827" id="themeColorMeta">
+
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-soft: #121829;
+      --card: #0f1629;
+      --text: #e5e7eb;
+      --muted: #a1a1aa;
+      --accent: #7c3aed;
+      --accent-2: #06b6d4;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --ring: 2px solid rgba(124,58,237,0.45);
+      --grad: linear-gradient(135deg, rgba(124,58,237,0.35), rgba(6,182,212,0.35));
+      --grad-solid: linear-gradient(135deg, #7c3aed, #06b6d4);
+      --border: 1px solid rgba(255,255,255,0.06);
+      --focus: 0 0 0 3px rgba(124,58,237,0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f6f7fb;
+      --bg-soft: #f0f3fa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #6d28d9;
+      --accent-2: #0891b2;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 10px 24px rgba(2,6,23,0.08);
+      --ring: 2px solid rgba(109,40,217,0.25);
+      --grad: linear-gradient(135deg, rgba(109,40,217,0.12), rgba(8,145,178,0.12));
+      --grad-solid: linear-gradient(135deg, #6d28d9, #0891b2);
+      --border: 1px solid rgba(2,6,23,0.08);
+      --focus: 0 0 0 3px rgba(109,40,217,0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(124,58,237,0.12), transparent 60%),
+                  radial-gradient(1200px 600px at 10% -20%, rgba(6,182,212,0.12), transparent 60%),
+                  var(--bg);
+      line-height: 1.5;
+    }
+
+    /* Layout */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(180deg, rgba(0,0,0,0.35), transparent), var(--bg-soft);
+      border-bottom: var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .topbar { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+    .logo {
+      display: flex; align-items: center; gap: 10px; font-family: Poppins, Inter, sans-serif;
+      font-weight: 800; letter-spacing: 0.5px;
+    }
+    .logo .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--grad-solid); color: white; box-shadow: var(--shadow);
+    }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toolbar > * { flex: none; }
+
+    main.container { padding-top: 20px; padding-bottom: 40px; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 300px 1fr; } }
+
+    /* Cards & UI */
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--card);
+      border: var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card h3 {
+      margin: 0 0 12px 0; font-family: Poppins, Inter, sans-serif; font-weight: 700; font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .grow { flex: 1; }
+    .center { display: flex; align-items: center; justify-content: center; }
+
+    .btn {
+      appearance: none; border: none; cursor: pointer; color: white; background: var(--grad-solid);
+      padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; letter-spacing: .3px;
+      box-shadow: var(--shadow);
+    }
+    .btn:focus-visible { outline: none; box-shadow: var(--focus); }
+    .btn.secondary { background: transparent; color: var(--text); border: var(--border); }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .btn.warning { background: linear-gradient(135deg, var(--warning), #fbbf24); color: #111; }
+    .btn.success { background: linear-gradient(135deg, var(--success), #86efac); color: #0a0a0a; }
+    .btn.danger { background: linear-gradient(135deg, var(--danger), #f87171); }
+
+    .input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: var(--border); background: var(--bg-soft); color: var(--text);
+    }
+    .input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; box-shadow: var(--focus); }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+
+    .progress {
+      height: 12px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; border: var(--border);
+    }
+    .progress > div { height: 100%; width: 0%; background: var(--grad-solid); transition: width .5s ease; border-radius: 999px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+      background: var(--grad); border: var(--border); font-weight: 600; font-size: 12px;
+    }
+    .pill[data-type="physique"] { background: linear-gradient(135deg, rgba(34,197,94,0.2), transparent); }
+    .pill[data-type="intelligence"] { background: linear-gradient(135deg, rgba(59,130,246,0.2), transparent); }
+    .pill[data-type="creativite"] { background: linear-gradient(135deg, rgba(244,63,94,0.2), transparent); }
+
+    .list { display: grid; gap: 10px; }
+    .list-item {
+      display: grid; gap: 10px; grid-template-columns: 1fr auto; align-items: center;
+      padding: 12px; border-radius: 12px; background: var(--bg-soft); border: var(--border);
+    }
+    .list-item .title { font-weight: 700; }
+    .list-item .meta { font-size: 12px; color: var(--muted); }
+
+    .quest-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      border: var(--border); background: transparent; color: var(--text); width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+
+    .grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(2,1fr); }
+    .grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(3,1fr); }
+    .grid-4 { display: grid; gap: 12px; grid-template-columns: repeat(4,1fr); }
+    .grid-5 { display: grid; gap: 12px; grid-template-columns: repeat(5,1fr); }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    }
+
+    /* Toasts */
+    .toasts { position: fixed; right: 12px; bottom: 12px; display: grid; gap: 10px; z-index: 90; }
+    .toast {
+      background: var(--card); border: var(--border); border-left: 4px solid var(--success);
+      padding: 10px 12px; border-radius: 12px; box-shadow: var(--shadow);
+      animation: slidein .2s ease;
+    }
+    @keyframes slidein { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Achievements */
+    .ach-grid { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 900px) { .ach-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .ach-grid { grid-template-columns: repeat(2, 1fr); } }
+    .ach { text-align: center; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-soft); }
+    .ach.locked { opacity: .5; filter: grayscale(1); }
+    .ach .emoji { font-size: 28px; }
+    .ach .name { font-weight: 700; margin-top: 6px; font-size: 13px; }
+    .ach .desc { font-size: 12px; color: var(--muted); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      background: transparent; border: var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .tab.active { background: var(--grad); }
+
+    /* Modal (Apple Music) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+    .modal {
+      width: min(900px, 92vw); max-height: 85vh; overflow: hidden; display: flex; flex-direction: column;
+      background: var(--card); border: var(--border); border-radius: 16px; box-shadow: var(--shadow);
+    }
+    .modal header { padding: 12px 16px; border-bottom: var(--border); background: var(--bg-soft); }
+    .modal .content { padding: 0; }
+    .modal .actions { padding: 12px 16px; border-top: var(--border); background: var(--bg-soft); display: flex; justify-content: flex-end; }
+    .modal iframe { width: 100%; height: 420px; border: 0; }
+
+    /* Streak milestones track */
+    .milestones {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .milestone {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 40px; padding: 6px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: var(--border); background: var(--bg-soft); color: var(--muted);
+    }
+    .milestone.active { background: linear-gradient(135deg, rgba(34,197,94,0.15), transparent); color: #86efac; border-color: rgba(34,197,94,0.3); }
+
+    /* Footer */
+    footer { text-align: center; padding: 32px 16px; color: var(--muted); }
+  </style>
+</head>
+<body data-theme="dark">
+  <header role="banner">
+    <div class="container topbar" aria-label="Barre supérieure">
+      <div class="logo" aria-label="QuestRPG">
+        <span class="badge" aria-hidden="true">🎮</span>
+        <span>QuestRPG</span>
+        <span class="pill" title="Mode hors-ligne supporté">PWA</span>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="Outils">
+        <div class="row">
+          <label for="profileSelect" class="sr-only" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Profil</label>
+          <select id="profileSelect" aria-label="Sélecteur de profil" title="Sélectionner un profil"></select>
+          <button class="btn secondary" id="newProfileBtn" title="Créer un nouveau profil">➕ Nouveau</button>
+          <button class="icon-btn" id="quickLoginBtn" title="Connexion rapide à un profil">⚡</button>
+          <button class="icon-btn" id="deleteProfileBtn" title="Supprimer le profil sélectionné" aria-label="Supprimer le profil">🗑️</button>
+        </div>
+
+        <div class="row">
+          <button class="icon-btn" id="musicBtn" aria-label="Motivation musicale" title="Ouvrir Apple Music">🎵</button>
+          <button class="icon-btn" id="themeToggle" aria-label="Basculer clair/sombre" title="Mode clair / sombre">🌓</button>
+          <button class="icon-btn" id="exportBtn" aria-label="Exporter JSON" title="Exporter les données">📤</button>
+          <label for="importInput" class="icon-btn" role="button" title="Importer des données" aria-label="Importer JSON">📥</label>
+          <input id="importInput" type="file" accept="application/json" style="display:none">
+          <button class="icon-btn" id="resetBtn" aria-label="Réinitialiser" title="Remettre à zéro">♻️</button>
+          <a class="icon-btn" id="installBtn" role="button" title="Installer en application" aria-label="Installer sur l'appareil">⬇️</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <div class="grid">
+      <!-- Sidebar: Profile & Quick actions -->
+      <aside class="card" aria-label="Profil et actions rapides">
+        <h3>Profil</h3>
+
+        <div class="list-item" style="grid-template-columns: 1fr;">
+          <div class="row">
+            <span class="pill">👤 Utilisateur</span>
+          </div>
+          <div class="row">
+            <input id="displayName" class="input" aria-label="Nom d'utilisateur" placeholder="Votre nom ou pseudo" />
+          </div>
+        </div>
+
+        <div class="list">
+          <div class="list-item" role="group" aria-label="Niveau et XP">
+            <div>
+              <div class="title">Niveau <span id="level">1</span> — <span id="titleLabel">Débutant</span></div>
+              <div class="meta"><span id="xpValue">0</span> XP / <span id="xpCap">100</span> — Total <span id="totalXp">0</span> XP</div>
+              <div class="progress" aria-label="Barre d'expérience" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="xpBar"></div>
+              </div>
+            </div>
+            <div class="pill" id="titleBadge" title="Badge de titre">🏅</div>
+          </div>
+
+          <div class="list-item" role="group" aria-label="Streak">
+            <div style="width:100%">
+              <div class="title">🔥 Win Streak: <span id="streak">0</span> jours</div>
+              <div class="meta">Bonus: <span id="streakBonus">0</span> XP/jour • Paliers: 3, 5, 10, 30, 50, 70, 100</div>
+              <div class="progress" style="margin-top:8px" aria-label="Progression vers le prochain palier">
+                <div id="streakBar"></div>
+              </div>
+              <div class="milestones" id="streakMilestones" style="margin-top:8px"></div>
+            </div>
+            <div class="pill" id="streakBadge">⏳</div>
+          </div>
+
+          <!-- Secondary attributes -->
+          <div class="list-item" role="group" aria-label="Attributs secondaires">
+            <div style="width:100%">
+              <div class="title">Attributs</div>
+              <div class="meta">Chaque type de quête fait progresser son attribut.</div>
+              <div style="margin-top:8px">
+                <div class="row"><span class="pill" data-type="physique">💪 Physique</span><span class="muted">Niv <span id="attrLvl-physique">1</span> • <span id="attrXp-physique">0</span>/<span id="attrCap-physique">100</span></span></div>
+                <div class="progress"><div id="attrBar-physique"></div></div>
+              </div>
+              <div style="margin-top:8px">
+                <div class="row"><span class="pill" data-type="intelligence">🧠 Intelligence</span><span class="muted">Niv <span id="attrLvl-intelligence">1</span> • <span id="attrXp-intelligence">0</span>/<span id="attrCap-intelligence">100</span></span></div>
+                <div class="progress"><div id="attrBar-intelligence"></div></div>
+              </div>
+              <div style="margin-top:8px">
+                <div class="row"><span class="pill" data-type="creativite">🎨 Créativité</span><span class="muted">Niv <span id="attrLvl-creativite">1</span> • <span id="attrXp-creativite">0</span>/<span id="attrCap-creativite">100</span></span></div>
+                <div class="progress"><div id="attrBar-creativite"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="list-item" role="group" aria-label="Actions rapides">
+            <div class="row">
+              <button class="btn success grow" id="completeAllToday">Valider toutes les quêtes du jour</button>
+              <button class="btn secondary" id="undoBtn" title="Annuler dernière action (Ctrl+Z)">↩️ Undo</button>
+            </div>
+          </div>
+
+          <div class="list-item" aria-label="Recherche et filtres">
+            <div class="row" style="gap:8px">
+              <input id="searchInput" class="input" placeholder="Rechercher une quête (/)" aria-label="Recherche de quêtes">
+              <select id="filterType" aria-label="Filtrer par type">
+                <option value="">Tous types</option>
+                <option value="physique">Physique</option>
+                <option value="intelligence">Intelligence</option>
+                <option value="creativite">Créativité</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <section class="card" aria-label="Contenu principal">
+        <div class="tabs" role="tablist" aria-label="Onglets">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="quests">🗺️ Quêtes</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="discovery">✨ Découverte +</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="stats">📊 Statistiques</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="achievements">🏆 Succès</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="history">🕘 Historique</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="planning">🗓️ Planning</button>
+        </div>
+
+        <!-- Quests Tab -->
+        <div id="tab-quests" class="tab-panel" role="tabpanel" aria-labelledby="Quêtes">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Quêtes du jour</h3>
+              <div id="dailyChallenge" class="list" aria-live="polite"></div>
+              <div id="todayQuests" class="list" aria-live="polite" style="margin-top:8px"></div>
+              <div class="row" style="margin-top:10px">
+                <span class="muted">Conseil: cochez vos quêtes au fil de la journée.</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Ajouter une quête</h3>
+              <div class="grid-2" style="margin-bottom:8px">
+                <div>
+                  <label>Nom</label>
+                  <input id="questName" class="input" placeholder="Ex: Méditation 10 min">
+                </div>
+                <div>
+                  <label>XP</label>
+                  <input id="questXp" class="input" type="number" min="1" step="1" value="20">
+                </div>
+              </div>
+              <div class="grid-2" style="margin-bottom:8px">
+                <div>
+                  <label>Type</label>
+                  <select id="questType">
+                    <option value="physique">Physique</option>
+                    <option value="intelligence">Intelligence</option>
+                    <option value="creativite">Créativité</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Jour associé</label>
+                  <select id="questDay">
+                    <option value="quotidienne">Tous les jours</option>
+                    <option value="ponctuelle">Ponctuelle</option>
+                    <option value="0">Lundi</option>
+                    <option value="1">Mardi</option>
+                    <option value="2">Mercredi</option>
+                    <option value="3">Jeudi</option>
+                    <option value="4">Vendredi</option>
+                    <option value="5">Samedi</option>
+                    <option value="6">Dimanche</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row" style="margin-bottom:10px">
+                <button class="btn" id="addQuestBtn">Ajouter</button>
+                <button class="btn secondary" id="clearCompletedBtn" title="Supprimer quêtes ponctuelles terminées">Nettoyer terminées</button>
+              </div>
+              <div class="card" style="margin-top:8px">
+                <h3>Boutons rapides</h3>
+                <div class="row">
+                  <button class="btn secondary" data-quick="sport">💪 Sport 30 min</button>
+                  <button class="btn secondary" data-quick="lecture">📚 Lecture 20 min</button>
+                  <button class="btn secondary" data-quick="meditation">🧘 Méditation 10 min</button>
+                  <button class="btn secondary" data-quick="revision">📝 Révision 30 min</button>
+                  <button class="btn secondary" data-quick="hydratation">💧 Hydratation</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Toutes les quêtes</h3>
+            <div id="allQuests" class="list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="tab-stats" class="tab-panel" role="tabpanel" hidden>
+          <div class="grid-2">
+            <div class="card">
+              <h3>XP par jour</h3>
+              <canvas id="xpLine" aria-label="Graphique de l'XP quotidien" role="img"></canvas>
+            </div>
+            <div class="card">
+              <h3>Répartition par type</h3>
+              <canvas id="typePie" aria-label="Camembert de l'XP par type" role="img"></canvas>
+            </div>
+          </div>
+
+          <!-- Advanced stats -->
+          <div class="grid-3" style="margin-top:12px">
+            <div class="card">
+              <h3>Récapitulatif</h3>
+              <div class="list">
+                <div class="list-item"><div><div class="title">XP total</div><div class="meta" id="summaryTotalXp">0</div></div><div>✨</div></div>
+                <div class="list-item"><div><div class="title">Quêtes complétées</div><div class="meta" id="summaryCompleted">0</div></div><div>✅</div></div>
+                <div class="list-item"><div><div class="title">Meilleur streak</div><div class="meta" id="summaryBestStreak">0</div></div><div>🔥</div></div>
+                <div class="list-item"><div><div class="title">Niveau actuel</div><div class="meta" id="summaryLevel">1</div></div><div>🏅</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Statistiques avancées</h3>
+              <div class="list">
+                <div class="list-item"><div><div class="title">Jours actifs</div><div class="meta" id="statActiveDays">0</div></div><div>📆</div></div>
+                <div class="list-item"><div><div class="title">% jours actifs</div><div class="meta" id="statActivePct">0%</div></div><div>📈</div></div>
+                <div class="list-item"><div><div class="title">Total quêtes</div><div class="meta" id="statTotalQuests">0</div></div><div>🎯</div></div>
+                <div class="list-item"><div><div class="title">Moy. quêtes/jour</div><div class="meta" id="statAvgQuests">0</div></div><div>➗</div></div>
+                <div class="list-item"><div><div class="title">XP moyen/jour</div><div class="meta" id="statAvgXp">0</div></div><div>⚖️</div></div>
+                <div class="list-item"><div><div class="title">Jour le + productif (quêtes)</div><div class="meta" id="statBestDayQuests">N/A</div></div><div>🏆</div></div>
+                <div class="list-item"><div><div class="title">Jour le + productif (XP)</div><div class="meta" id="statBestDayXp">N/A</div></div><div>💥</div></div>
+              </div>
+            </div>
+
+            <div class="card" style="grid-column: span 1;">
+              <h3>Top Quêtes</h3>
+              <div id="topQuests" class="list"></div>
+            </div>
+
+            <div class="card" style="grid-column: span 2;">
+              <h3>Motivation</h3>
+              <blockquote id="quote" style="margin:0; font-size:18px; font-weight:700">“La discipline est la mère du succès.”</blockquote>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary" id="newQuoteBtn">Nouvelle citation</button>
+                <button class="btn" id="openMusicInline">Écouter 🎵</button>
+              </div>
+              <div id="musicInlineContainer" style="margin-top:8px; display:none" class="card">
+                <div class="center muted" style="margin-bottom:8px">Playlist Apple Music intégrée</div>
+                <iframe allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+                        frameborder="0"
+                        height="150"
+                        style="width:100%; max-width:100%; overflow:hidden; background:transparent;"
+                        sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
+                        src="https://embed.music.apple.com/us/playlist/pure-motivation/pl.1a8f6f0c6c4a4c5b8b8d1f5a5b9c3d33">
+                </iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Discovery Tab -->
+        <div id="tab-discovery" class="tab-panel" role="tabpanel" hidden>
+          <div class="card">
+            <h3>Quêtes rapides — Découverte</h3>
+            <div class="row" style="margin-bottom:10px; gap:8px; align-items:center">
+              <input id="discoverySearch" class="input" placeholder="Rechercher dans Découverte..." aria-label="Recherche découverte">
+              <select id="discoveryFilterType" aria-label="Filtrer par type découverte" style="width:180px">
+                <option value="">Tous types</option>
+                <option value="physique">💪 Physique</option>
+                <option value="intelligence">🧠 Intelligence</option>
+                <option value="creativite">🎨 Créativité</option>
+              </select>
+              <select id="discoverySortXp" aria-label="Trier par XP découverte" style="width:160px">
+                <option value="">Trier par défaut</option>
+                <option value="xp-desc">XP décroissant</option>
+                <option value="xp-asc">XP croissant</option>
+              </select>
+            </div>
+            <div id="quickCollection" class="grid-4" aria-live="polite">
+              <div class="list-item"><div><div class="title">Révision scolaire</div><div class="meta">15 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Révision scolaire',15,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Activité sportive</div><div class="meta">10 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Activité sportive',10,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Lecture</div><div class="meta">25 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Lecture',25,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Création</div><div class="meta">20 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Création',20,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Coucher avant minuit</div><div class="meta">15 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Coucher avant minuit',15,'physique')">Valider</button></div>
+
+              <div class="list-item"><div><div class="title">Bureau clean</div><div class="meta">10 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Bureau clean',10,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Journal rêves</div><div class="meta">25 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Journal rêves',25,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Tiktok -1h</div><div class="meta">15 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Tiktok -1h',15,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Agenda + sac prêt</div><div class="meta">15 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Agenda + sac prêt',15,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Aucun Soda</div><div class="meta">20 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Aucun Soda',20,'physique')">Valider</button></div>
+
+              <div class="list-item"><div><div class="title">salle de sport</div><div class="meta">75 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('salle de sport',75,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Math problème</div><div class="meta">20 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Math problème',20,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Nouveau mot</div><div class="meta">10 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Nouveau mot',10,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">10000 pas</div><div class="meta">35 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('10000 pas',35,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Méditation</div><div class="meta">15 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Méditation',15,'creativite')">Valider</button></div>
+
+              <div class="list-item"><div><div class="title">Hydratation 1.5L</div><div class="meta">15 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Hydratation 1.5L',15,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">15min prbl psycotech</div><div class="meta">25 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('15min prbl psycotech',25,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Faire 30 pompes</div><div class="meta">30 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Faire 30 pompes',30,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Ranger parfaitement</div><div class="meta">20 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Ranger parfaitement',20,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Quizz 15min</div><div class="meta">25 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Quizz 15min',25,'intelligence')">Valider</button></div>
+
+              <div class="list-item"><div><div class="title">Planche 1min</div><div class="meta">10 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Planche 1min',10,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Vidéo prepa FR</div><div class="meta">25 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Regarder vidéo prepa FR',25,'intelligence')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Jour Sans Sucre</div><div class="meta">40 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Jour Sans Sucre',40,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Créer 2 quêtes</div><div class="meta">15 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Créer 2 quêtes',15,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Revision bac Math</div><div class="meta">35 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Revision bac Math',35,'intelligence')">Valider</button></div>
+
+              <div class="list-item"><div><div class="title">Pas tiktok</div><div class="meta">30 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Pas tiktok',30,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Ajouter 3 sons</div><div class="meta">15 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Ajouter 3 sons',15,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Faire un foot</div><div class="meta">35 XP • physique</div><span class="pill" data-type="physique">💪 Physique</span></div><button class="btn success" onclick="completeQuickQuest('Faire un foot',35,'physique')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Codage</div><div class="meta">50 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Codage',50,'creativite')">Valider</button></div>
+              <div class="list-item"><div><div class="title">Revision PPL</div><div class="meta">35 XP • intelligence</div><span class="pill" data-type="intelligence">🧠 Intelligence</span></div><button class="btn success" onclick="completeQuickQuest('Revision PPL',35,'intelligence')">Valider</button></div>
+
+              <div class="list-item"><div><div class="title">Pilotage</div><div class="meta">40 XP • creativite</div><span class="pill" data-type="creativite">🎨 Créativité</span></div><button class="btn success" onclick="completeQuickQuest('Pilotage',40,'creativite')">Valider</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements Tab -->
+        <div id="tab-achievements" class="tab-panel" role="tabpanel" hidden>
+          <div class="card">
+            <h3>Succès & Trophées</h3>
+            <div id="achGrid" class="ach-grid" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="tab-history" class="tab-panel" role="tabpanel" hidden>
+          <div class="card">
+            <h3>Historique des quêtes validées</h3>
+            <div id="historyList" class="list"></div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn secondary" id="toggleHistoryBtn">Voir plus</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Planning Tab -->
+        <div id="tab-planning" class="tab-panel" role="tabpanel" hidden>
+          <div class="card">
+            <h3>Planning hebdomadaire</h3>
+            <div class="grid-4" id="planningGrid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer role="contentinfo">
+    Fait avec ❤️ pour vous aider à gagner de l’XP dans la vraie vie. Raccourcis: Ctrl+Z = Annuler, / = Focus recherche.
+  </footer>
+
+  <!-- Apple Music Modal -->
+  <div class="modal-backdrop" id="musicModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="musicTitle">
+      <header class="row">
+        <h3 id="musicTitle" class="grow">Motivation — Apple Music</h3>
+        <button class="icon-btn" id="closeMusic" aria-label="Fermer">✖️</button>
+      </header>
+      <div class="content">
+        <iframe allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+                title="Apple Music Motivation"
+                sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
+                src="https://embed.music.apple.com/us/playlist/pure-motivation/pl.1a8f6f0c6c4a4c5b8b8d1f5a5b9c3d33"></iframe>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="switchPlaylist">Changer de playlist</button>
+        <button class="btn" id="closeMusic2">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" aria-live="polite" aria-atomic="true" id="toasts"></div>
+
+  <script>
+    // ============ Utilities ============
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    const DAY_MS = 86400000;
+    const todayKey = (d = new Date()) => d.toISOString().slice(0,10); // YYYY-MM-DD
+    const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+
+    const TITLES = [
+      { min: 1, name: "Débutant", badge: "🥉" },
+      { min: 5, name: "Aventurier", badge: "🥈" },
+      { min: 10, name: "Explorateur", badge: "🥈" },
+      { min: 15, name: "Champion", badge: "🏅" },
+      { min: 20, name: "Maître", badge: "🏆" },
+      { min: 30, name: "Légende", badge: "👑" },
+      { min: 50, name: "Mythique", badge: "💠" },
+      { min: 70, name: "Éthéré", badge: "🌌" },
+      { min: 100, name: "Divin", badge: "✨" }
+    ];
+
+    const STREAK_MILESTONES = [3,5,10,30,50,70,100];
+
+    const QUOTES = [
+      "La constance bat l’intensité.",
+      "Un petit pas chaque jour suffit.",
+      "Tu n’as pas besoin d’être parfait, juste présent.",
+      "La motivation te lance, l’habitude te porte.",
+      "Sois la personne dont ton futur te remerciera.",
+      "Le progrès aime la patience.",
+      "Fais le minimum, et souvent le reste suit.",
+      "Chaque coche est une preuve que tu peux.",
+      "Tu n’échoues pas tant que tu reviens demain."
+    ];
+
+    const DEFAULT_QUESTS = [
+  { id: "q1", name: "Lecture 20 min", xp: 25, type: "intelligence", recurrence: "quotidienne", done: false, lastCompleted: null },
+  { id: "q2", name: "Sport 30 min", xp: 40, type: "physique", recurrence: "quotidienne", done: false, lastCompleted: null },
+  { id: "q3", name: "Révision 30 min", xp: 30, type: "intelligence", recurrence: "hebdomadaire", done: false },
+  { id: "q4", name: "Méditation 10 min", xp: 20, type: "creativite", recurrence: "quotidienne", done: false, lastCompleted: null }
+    ];
+
+    // --- Succès / Trophées avancés ---
+    const DEFAULT_ACHIEVEMENTS = [
+      { key: 'quests_10', emoji: '🎯', title: '10 quêtes complétées', desc: 'Atteins 10 quêtes terminées', check: (s) => (s.history.filter(e => e.xp > 0).length >= 10) },
+      { key: 'quests_50', emoji: '🏅', title: '50 quêtes complétées', desc: 'Atteins 50 quêtes terminées', check: (s) => (s.history.filter(e => e.xp > 0).length >= 50) },
+      { key: 'quests_100', emoji: '🥇', title: '100 quêtes complétées', desc: 'Atteins 100 quêtes terminées', check: (s) => (s.history.filter(e => e.xp > 0).length >= 100) },
+      { key: 'streak_3', emoji: '✨', title: '3 jours de streak', desc: '3 jours consécutifs de quêtes', check: (s) => (s.streak >= 3) },
+      { key: 'streak_7', emoji: '🔥', title: '7 jours de streak', desc: '7 jours consécutifs de quêtes', check: (s) => (s.streak >= 7) },
+      { key: 'streak_30', emoji: '🏆', title: '30 jours de streak', desc: '30 jours consécutifs de quêtes', check: (s) => (s.streak >= 30) },
+      { key: 'level_10', emoji: '🧙‍♂️', title: 'Niveau 10', desc: 'Atteins le niveau 10', check: (s) => (s.level >= 10) },
+      { key: 'level_25', emoji: '🦸‍♂️', title: 'Niveau 25', desc: 'Atteins le niveau 25', check: (s) => (s.level >= 25) },
+      { key: 'level_50', emoji: '👑', title: 'Niveau 50', desc: 'Atteins le niveau 50', check: (s) => (s.level >= 50) },
+      { key: 'physique_10', emoji: '💪', title: 'Physique niveau 10', desc: 'Atteins le niveau 10 en Physique', check: (s) => (attrLevelAndProgress(s.xpByType.physique||0).lvl >= 10) },
+      { key: 'int_10', emoji: '🧠', title: 'Intelligence niveau 10', desc: 'Atteins le niveau 10 en Intelligence', check: (s) => (attrLevelAndProgress(s.xpByType.intelligence||0).lvl >= 10) },
+      { key: 'crea_10', emoji: '🎨', title: 'Créativité niveau 10', desc: 'Atteins le niveau 10 en Créativité', check: (s) => (attrLevelAndProgress(s.xpByType.creativite||0).lvl >= 10) },
+      { key: 'quest_legend', emoji: '🦄', title: 'Légende des quêtes', desc: 'Complète 250 quêtes', check: (s) => (s.history.filter(e => e.xp > 0).length >= 250) },
+      { key: 'streak_100', emoji: '💯', title: '100 jours de streak', desc: '100 jours consécutifs de quêtes', check: (s) => (s.streak >= 100) },
+      { key: 'xp_5000', emoji: '🚀', title: '5000 XP cumulés', desc: 'Atteins 5000 XP cumulés', check: (s) => (s.totalXp >= 5000) },
+      { key: 'xp_20000', emoji: '🌌', title: '20 000 XP cumulés', desc: 'Atteins 20 000 XP cumulés', check: (s) => (s.totalXp >= 20000) },
+      { key: 'xp_1000', emoji: '⚡', title: '1000 XP cumulés', desc: 'Atteins 1000 XP cumulés', check: (s) => (s.totalXp >= 1000) },
+      { key: 'first_custom', emoji: '📝', title: 'Première quête personnalisée', desc: 'Ajoute ta première quête personnalisée', check: (s) => (s.quests && s.quests.some(q => q.id && q.id.startsWith('q') && !['q1','q2','q3','q4'].includes(q.id))) },
+      { key: 'first_weekly', emoji: '📅', title: 'Première quête hebdo', desc: 'Ajoute une quête au planning hebdo', check: (s) => (s.planning && Object.values(s.planning).some(arr => arr.length > 0)) },
+      { key: 'all_types', emoji: '🔄', title: 'Polyvalent', desc: 'Atteins le niveau 5 dans chaque stat', check: (s) => (attrLevelAndProgress(s.xpByType.physique||0).lvl >= 5 && attrLevelAndProgress(s.xpByType.intelligence||0).lvl >= 5 && attrLevelAndProgress(s.xpByType.creativite||0).lvl >= 5) },
+      { key: 'first_streak', emoji: '⏰', title: 'Premier streak', desc: 'Atteins 2 jours de streak', check: (s) => (s.streak >= 2) },
+      { key: 'first_quest', emoji: '✅', title: 'Première quête', desc: 'Complète ta première quête', check: (s) => (s.history.filter(e => e.xp > 0).length >= 1) },
+      { key: 'first_daily', emoji: '⚡', title: 'Défi quotidien', desc: 'Complète un défi quotidien', check: (s) => (s.history.some(e => e.name && e.name.includes('Défi'))) },
+      { key: 'night_owl', emoji: '🌙', title: 'Oiseau de nuit', desc: 'Complète une quête après 22h', check: (s) => (s.history.some(e => { if (!e.datetime) return false; const d = new Date(e.datetime); return d.getHours && d.getHours() >= 22; })) },
+      { key: 'early_bird', emoji: '🌅', title: 'Lève-tôt', desc: 'Complète une quête avant 7h', check: (s) => (s.history.some(e => { if (!e.datetime) return false; const d = new Date(e.datetime); return d.getHours && d.getHours() < 7; })) },
+      { key: 'custom_10', emoji: '🛠️', title: 'Créateur', desc: 'Ajoute 10 quêtes personnalisées', check: (s) => (s.quests && s.quests.filter(q => q.id && q.id.startsWith('q')).length >= 10) }
+    ];
+
+    const WEEK_DAYS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+
+    // Toast
+    function toast(msg, kind="success") {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.style.borderLeftColor = kind === "success" ? "var(--success)" :
+                                kind === "warning" ? "var(--warning)" : "var(--danger)";
+      t.textContent = msg;
+      $("#toasts").appendChild(t);
+      setTimeout(()=>t.remove(), 3500);
+    }
+
+    // ============ Storage & Profiles ============
+    const STORAGE_PREFIX = "rpgTracker";
+    function getProfiles() {
+      const s = localStorage.getItem(`${STORAGE_PREFIX}.profiles`);
+      return s ? JSON.parse(s) : ["Héros"];
+    }
+    function setProfiles(list) { localStorage.setItem(`${STORAGE_PREFIX}.profiles`, JSON.stringify(list)); }
+    function keyForProfile(p) { return `${STORAGE_PREFIX}.data.${p}`; }
+
+    function defaultData(name="Héros") {
+      return {
+        version: 2,
+        name,
+        level: 1,
+        xp: 0,
+        totalXp: 0,
+        bestStreak: 0,
+        streak: 0,
+        lastActive: null, // YYYY-MM-DD
+        createdAt: todayKey(),
+        completedCount: 0,
+        quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS)),
+        // Start with an empty weekly planning so users build it themselves
+        planning: { 0:[], 1:[], 2:[], 3:[], 4:[], 5:[], 6:[] },
+        history: [], // {id, name, xp, type, date, actionId}
+        achievements: JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS)),
+        xpByDay: {}, // YYYY-MM-DD -> xp gained
+        xpByType: { physique: 0, intelligence: 0, creativite: 0 },
+        dailyChallenge: null, // {date,name,xp,type,id}
+        theme: "dark"
+      };
+    }
+
+    function loadProfile(p) {
+      const s = localStorage.getItem(keyForProfile(p));
+      return s ? JSON.parse(s) : defaultData(p);
+    }
+    function saveProfile(p, data) { localStorage.setItem(keyForProfile(p), JSON.stringify(data)); }
+
+    // ============ State ============
+    let profiles = getProfiles();
+    let currentProfile = profiles[0];
+    let state = loadProfile(currentProfile);
+    let undoStack = [];
+    let deferredPrompt = null;
+
+    // ============ Theme ============
+    function applyTheme(theme) {
+      document.body.setAttribute("data-theme", theme);
+      $("#themeColorMeta").setAttribute("content", theme === "dark" ? "#111827" : "#f6f7fb");
+    }
+
+    // ============ Leveling ============
+    function xpCap(level) { return 100 * level; }
+    function titleForLevel(level) {
+      let t = TITLES[0];
+      for (const entry of TITLES) if (level >= entry.min) t = entry;
+      return t;
+    }
+
+    // Attribute levels derived from total XP by type
+    function attrCap(level) { return 100 * level; }
+    function attrLevelAndProgress(totalTypeXp) {
+      let lvl = 1;
+      let remaining = totalTypeXp;
+      while (remaining >= attrCap(lvl)) {
+        remaining -= attrCap(lvl);
+        lvl += 1;
+      }
+      return { lvl, xp: remaining, cap: attrCap(lvl) };
+    }
+
+    function addXp(amount, dateStr = todayKey(), type = null) {
+      const bonus = streakBonus(state.streak);
+      const totalGain = amount + bonus;
+      let gained = totalGain;
+
+      state.totalXp += totalGain;
+      state.xpByDay[dateStr] = (state.xpByDay[dateStr] || 0) + totalGain;
+
+      // Level loop
+      let cap = xpCap(state.level);
+      while (gained > 0) {
+        const space = cap - state.xp;
+        if (gained >= space) {
+          state.xp += space;
+          gained -= space;
+          state.level += 1;
+          state.xp = 0;
+          cap = xpCap(state.level);
+        } else {
+          state.xp += gained;
+          gained = 0;
+        }
+      }
+      // Attribute accumulation (only base XP contributes)
+      if (type) state.xpByType[type] = (state.xpByType[type] || 0) + amount;
+      return totalGain;
+    }
+
+    function streakBonus(streak) {
+      if (streak >= 100) return 30;
+      if (streak >= 70) return 25;
+      if (streak >= 50) return 20;
+      if (streak >= 30) return 15;
+      if (streak >= 10) return 10;
+      if (streak >= 5) return 7;
+      if (streak >= 3) return 5;
+      return 0;
+    }
+
+    function nextMilestoneProgress(streak) {
+      let next = STREAK_MILESTONES.find(m => streak < m);
+      if (!next) next = STREAK_MILESTONES[STREAK_MILESTONES.length-1];
+      const prev = STREAK_MILESTONES.slice().reverse().find(m => streak >= m) || 0;
+      const span = next - prev || next;
+      const v = clamp(((streak - prev) / span) * 100, 0, 100);
+      return { percent: Math.round(v), next, prev };
+    }
+
+    function updateStreakOnActivity(dateStr = todayKey()) {
+      const last = state.lastActive;
+      const today = new Date(dateStr);
+      if (!last) {
+        state.streak = 1;
+      } else {
+        const prev = new Date(last);
+        const diffDays = Math.round((today - prev) / DAY_MS);
+        if (diffDays === 0) {
+          // same day
+        } else if (diffDays === 1) {
+          state.streak += 1;
+        } else if (diffDays > 1) {
+          state.streak = 1;
+        }
+      }
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.lastActive = dateStr;
+    }
+
+    // ============ Quests ============
+    function generateId(prefix="id") { return prefix + Math.random().toString(36).slice(2,9); }
+
+    function getTodayWeekdayIndex() {
+      const d = new Date();
+      const js = d.getDay(); // 0..6
+      return (js + 6) % 7; // Monday=0
+    }
+
+    function questsForToday() {
+      const idx = getTodayWeekdayIndex();
+      const plannedIds = new Set(state.planning[idx] || []);
+      // Show only quests that are planned for today or are daily (quotidienne).
+      // This prevents showing ponctuelle quêtes unless they were explicitly added to today's planning.
+      return state.quests.filter(q => {
+        if (q.recurrence === "quotidienne") return true; // daily quests apply every day
+        return plannedIds.has(q.id);
+      });
+    }
+
+    function ensureDailyChallenge() {
+      const today = todayKey();
+      const catalog = [
+        { name: "Boire 2L d'eau", xp: 15, type: "physique" },
+        { name: "Marche 5 000 pas", xp: 25, type: "physique" },
+        { name: "Lire 10 pages", xp: 20, type: "intelligence" },
+        { name: "Écrire 200 mots", xp: 25, type: "creativite" },
+        { name: "Méditation 10 min", xp: 20, type: "creativite" },
+        { name: "Révision 20 min", xp: 25, type: "intelligence" }
+      ];
+      if (!state.dailyChallenge || state.dailyChallenge.date !== today) {
+        const pick = catalog[Math.floor(Math.random()*catalog.length)];
+        state.dailyChallenge = { id: generateId("dc_"), date: today, ...pick, recurrence: "ponctuelle", done: false };
+        saveProfile(currentProfile, state);
+      }
+    }
+
+    function questById(id) { return state.quests.find(q => q.id === id) || (state.dailyChallenge && state.dailyChallenge.id === id ? state.dailyChallenge : null); }
+
+    function completeQuest(q) {
+      const dateStr = todayKey();
+      // Empêche la validation multiple d'une quête journalière ou hebdomadaire le même jour
+      if (q.recurrence === "quotidienne" || q.recurrence === "hebdomadaire") {
+        if (q.lastCompleted === dateStr) {
+          toast("Cette quête a déjà été validée aujourd'hui.", "warning");
+          return;
+        }
+        q.lastCompleted = dateStr;
+      }
+      const gain = addXp(q.xp, dateStr, q.type);
+      state.completedCount += 1;
+      updateStreakOnActivity(dateStr);
+
+  const actionId = generateId("act_");
+  const datetime = new Date().toISOString();
+  const hist = { id: q.id, name: q.name, xp: q.xp, type: q.type, date: dateStr, datetime, actionId };
+      state.history.unshift(hist);
+
+      if (q.recurrence === "ponctuelle") q.done = true;
+      if (state.dailyChallenge && q.id === state.dailyChallenge.id) state.dailyChallenge.done = true;
+
+      undoStack.push({ kind: "completeQuest", actionId, questId: q.id, baseXp: q.xp, date: dateStr, type: q.type });
+
+      checkAchievements();
+      saveProfile(currentProfile, state);
+      renderAll();
+
+      toast(`+${gain} XP • ${q.name} validée ✅`);
+    }
+
+    function undoLast() {
+      const action = undoStack.pop();
+      if (!action) { toast("Rien à annuler", "warning"); return; }
+      if (action.kind === "completeQuest") {
+        const idxH = state.history.findIndex(h => h.actionId === action.actionId);
+        if (idxH !== -1) {
+          const h = state.history[idxH];
+          state.history.splice(idxH,1);
+
+          // Estimate added total (base + bonus at l'action); store better when pushing
+          const bonusAtTime = streakBonus(state.streak);
+          const delta = h.xp + bonusAtTime;
+
+          state.totalXp = Math.max(0, state.totalXp - delta);
+          state.xpByDay[h.date] = Math.max(0, (state.xpByDay[h.date] || 0) - delta);
+          if (state.xpByDay[h.date] === 0) delete state.xpByDay[h.date];
+
+          // Recompute level pool from total
+          recomputeLevelFromTotal();
+
+          // Revert attribute base xp
+          state.xpByType[h.type] = Math.max(0, (state.xpByType[h.type] || 0) - h.xp);
+
+          state.completedCount = Math.max(0, state.completedCount - 1);
+
+          const q = questById(h.id);
+          if (q && q.recurrence === "ponctuelle") q.done = false;
+          if (state.dailyChallenge && h.id === state.dailyChallenge.id) state.dailyChallenge.done = false;
+
+          saveProfile(currentProfile, state);
+          renderAll();
+          toast("Dernière action annulée ↩️", "warning");
+        }
+      }
+    }
+
+    function recomputeLevelFromTotal() {
+      let remaining = state.totalXp;
+      let lvl = 1;
+      while (remaining >= xpCap(lvl)) {
+        remaining -= xpCap(lvl);
+        lvl += 1;
+      }
+      state.level = Math.max(1, lvl);
+      state.xp = remaining;
+    }
+
+    // ============ Achievements ============
+    function unlock(key) {
+      const a = state.achievements.find(x => x.key === key);
+      if (a && !a.unlocked) {
+        a.unlocked = true;
+        toast(`Succès débloqué: ${a.title} ${a.emoji}`);
+      }
+    }
+    function checkAchievements() {
+      for (const ach of DEFAULT_ACHIEVEMENTS) {
+        if (ach.check(state)) unlock(ach.key);
+      }
+    }
+
+    // ============ Planning ============
+    function toggleQuestInDay(questId, weekdayIndex) {
+      const arr = state.planning[weekdayIndex] || [];
+      const pos = arr.indexOf(questId);
+      if (pos === -1) arr.push(questId); else arr.splice(pos, 1);
+      state.planning[weekdayIndex] = arr;
+      saveProfile(currentProfile, state);
+      renderPlanning();
+      renderTodayQuests();
+    }
+
+    // ============ Export / Import / Reset ============
+    function exportAll() {
+      const data = { profiles, data: Object.fromEntries(profiles.map(p => [p, loadProfile(p)])) };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "questRPG-export.json";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      toast("Export JSON prêt 📤");
+    }
+    function importAll(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !data.profiles || !data.data) throw new Error("Format invalide");
+          setProfiles(data.profiles);
+          profiles = data.profiles;
+          for (const p of profiles) localStorage.setItem(keyForProfile(p), JSON.stringify(data.data[p]));
+          currentProfile = profiles[0];
+          state = loadProfile(currentProfile);
+          populateProfileSelect();
+          applyTheme(state.theme || "dark");
+          renderAll();
+          toast("Import réussi 📥");
+        } catch (e) { toast("Échec import: " + e.message, "danger"); }
+      };
+      reader.readAsText(file);
+    }
+    function resetCurrent() {
+      if (!confirm("Voulez-vous vraiment réinitialiser le profil courant ?")) return;
+      state = defaultData(currentProfile);
+      saveProfile(currentProfile, state);
+      renderAll();
+      toast("Profil réinitialisé ♻️", "warning");
+    }
+
+    // ============ Rendering ============
+    function populateProfileSelect() {
+      const sel = $("#profileSelect");
+      sel.innerHTML = "";
+      for (const p of profiles) {
+        const opt = document.createElement("option");
+        opt.value = p; opt.textContent = p;
+        sel.appendChild(opt);
+      }
+      sel.value = currentProfile;
+    }
+
+    function renderProfile() {
+      $("#displayName").value = state.name || currentProfile;
+
+      $("#level").textContent = state.level;
+      const t = titleForLevel(state.level);
+      $("#titleLabel").textContent = t.name;
+      $("#titleBadge").textContent = t.badge;
+      $("#xpValue").textContent = state.xp;
+      $("#xpCap").textContent = xpCap(state.level);
+      $("#totalXp").textContent = state.totalXp;
+      const pct = Math.round((state.xp / xpCap(state.level)) * 100);
+      $("#xpBar").style.width = pct + "%";
+      $("#xpBar").parentElement.setAttribute("aria-valuenow", pct);
+
+      $("#streak").textContent = state.streak;
+      $("#streakBonus").textContent = streakBonus(state.streak);
+      $("#streakBadge").textContent = state.streak >= 70 ? "🌞" : state.streak >= 30 ? "🔥" : state.streak >= 10 ? "⚡" : state.streak >= 3 ? "✨" : "⏳";
+
+      const st = nextMilestoneProgress(state.streak);
+      $("#streakBar").style.width = st.percent + "%";
+      renderMilestones();
+
+      // Attributes
+      for (const type of ["physique","intelligence","creativite"]) {
+        const total = state.xpByType[type] || 0;
+        const { lvl, xp, cap } = attrLevelAndProgress(total);
+        $("#attrLvl-"+type).textContent = lvl;
+        $("#attrXp-"+type).textContent = xp;
+        $("#attrCap-"+type).textContent = cap;
+        $("#attrBar-"+type).style.width = Math.round((xp/cap)*100) + "%";
+      }
+    }
+
+    function renderMilestones() {
+      const wrap = $("#streakMilestones");
+      wrap.innerHTML = "";
+      for (const m of STREAK_MILESTONES) {
+        const el = document.createElement("span");
+        el.className = "milestone" + (state.streak >= m ? " active" : "");
+        el.textContent = m;
+        wrap.appendChild(el);
+      }
+    }
+
+    function questElement(q) {
+      const div = document.createElement("div");
+      div.className = "list-item";
+      div.setAttribute("role","group");
+      div.setAttribute("aria-label", q.name);
+
+      const details = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = q.name;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = `${q.xp} XP • ${q.recurrence}`;
+
+      const tag = document.createElement("span");
+      tag.className = "pill";
+      tag.dataset.type = q.type;
+      tag.textContent = (q.type === "physique" ? "💪 " : q.type === "intelligence" ? "🧠 " : "🎨 ") + q.type;
+
+      details.appendChild(title);
+      details.appendChild(meta);
+      details.appendChild(tag);
+
+      const actions = document.createElement("div");
+      actions.className = "quest-actions";
+
+      const doneBtn = document.createElement("button");
+      doneBtn.className = "btn success";
+      doneBtn.textContent = "Valider";
+      // Désactive le bouton si la quête journalière ou hebdomadaire a déjà été validée aujourd'hui
+      if ((q.recurrence === "quotidienne" || q.recurrence === "hebdomadaire") && q.lastCompleted === todayKey()) {
+        doneBtn.disabled = true;
+        doneBtn.textContent = "Complétée";
+      }
+      doneBtn.addEventListener("click", () => completeQuest(q));
+
+      const planBtn = document.createElement("button");
+      planBtn.className = "icon-btn";
+      planBtn.title = "Planifier";
+      planBtn.textContent = "🗓️";
+      planBtn.addEventListener("click", () => {
+        switchTab("planning");
+        highlightInPlanning(q.id);
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "icon-btn";
+      delBtn.title = "Supprimer la quête";
+      delBtn.textContent = "🗑️";
+      delBtn.addEventListener("click", () => {
+        if (confirm("Supprimer cette quête ?")) {
+          const idx = state.quests.findIndex(x => x.id === q.id);
+          if (idx !== -1) state.quests.splice(idx, 1);
+          for (const d in state.planning) state.planning[d] = (state.planning[d] || []).filter(x => x !== q.id);
+          saveProfile(currentProfile, state);
+          renderAll();
+          toast("Quête supprimée");
+        }
+      });
+
+      actions.appendChild(doneBtn);
+      actions.appendChild(planBtn);
+      actions.appendChild(delBtn);
+
+      if (q.recurrence === "ponctuelle" && q.done) {
+        doneBtn.disabled = true;
+        doneBtn.textContent = "Terminée";
+      }
+
+      div.appendChild(details);
+      div.appendChild(actions);
+      return div;
+    }
+
+    function renderDailyChallenge() {
+      ensureDailyChallenge();
+      const container = $("#dailyChallenge");
+      container.innerHTML = "";
+      const dc = state.dailyChallenge;
+      if (!dc) return;
+      const card = document.createElement("div");
+      card.className = "list-item";
+      const left = document.createElement("div");
+      const t = document.createElement("div"); t.className = "title"; t.textContent = "🎯 Défi du jour: " + dc.name;
+      const m = document.createElement("div"); m.className = "meta"; m.textContent = `+${dc.xp} XP • ${dc.type}`;
+      left.appendChild(t); left.appendChild(m);
+      const btn = document.createElement("button");
+      btn.className = "btn " + (dc.done ? "secondary" : "success");
+      btn.textContent = dc.done ? "Terminé" : "Valider";
+      btn.disabled = dc.done;
+      btn.addEventListener("click", () => completeQuest(dc));
+      card.appendChild(left); card.appendChild(btn);
+      container.appendChild(card);
+    }
+
+    function filteredQuests(arr) {
+      const term = ($("#searchInput").value || "").toLowerCase().trim();
+      const type = $("#filterType").value;
+      return arr.filter(q => {
+        if (type && q.type !== type) return false;
+        if (term && !q.name.toLowerCase().includes(term)) return false;
+        return true;
+      });
+    }
+
+    function renderTodayQuests() {
+      const list = $("#todayQuests");
+      list.innerHTML = "";
+      const items = filteredQuests(questsForToday());
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "Aucune quête aujourd’hui. Ajoutez-en ou planifiez-en.";
+        list.appendChild(empty);
+        return;
+      }
+      for (const q of items) list.appendChild(questElement(q));
+    }
+
+    function renderAllQuests() {
+      const list = $("#allQuests");
+      list.innerHTML = "";
+      const items = filteredQuests(state.quests);
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "Aucune quête enregistrée.";
+        list.appendChild(empty);
+        return;
+      }
+      let showAll = window.showAllQuests || false;
+      const toShow = showAll ? items : items.slice(0, 3);
+      for (const q of toShow) list.appendChild(questElement(q));
+      if (items.length > 3) {
+        const btn = document.createElement("button");
+        btn.className = "btn secondary";
+        btn.textContent = showAll ? "Voir moins" : "Voir plus";
+        btn.addEventListener("click", () => {
+          window.showAllQuests = !showAll;
+          renderAllQuests();
+        });
+        list.appendChild(btn);
+      }
+    }
+
+    function renderAchievements() {
+      const grid = $("#achGrid");
+      grid.innerHTML = "";
+      // Synchronise la liste d'achievements avec la structure avancée
+      if (!state.achievements || !Array.isArray(state.achievements) || state.achievements.length !== DEFAULT_ACHIEVEMENTS.length) {
+        state.achievements = DEFAULT_ACHIEVEMENTS.map(a => ({...a, unlocked: false}));
+      }
+      for (let i = 0; i < DEFAULT_ACHIEVEMENTS.length; i++) {
+        const a = state.achievements[i];
+        const div = document.createElement("div");
+        div.className = "ach" + (a.unlocked ? "" : " locked");
+        div.innerHTML = `
+          <div class="emoji" aria-hidden="true">${a.emoji}</div>
+          <div class="name">${a.title}</div>
+          <div class="desc">${a.desc}</div>
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    let lineChart = null, pieChart = null;
+    function renderStats() {
+      // Summary
+      $("#summaryTotalXp").textContent = state.totalXp;
+      $("#summaryCompleted").textContent = state.completedCount;
+      $("#summaryBestStreak").textContent = state.bestStreak;
+      $("#summaryLevel").textContent = state.level;
+
+      // Advanced stats
+      renderAdvancedStats();
+      renderTopQuests();
+
+      // Line (last 14 days)
+      const days = [];
+      const values = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(Date.now() - i*DAY_MS);
+        const key = todayKey(d);
+        const label = key.slice(5); // MM-DD
+        days.push(label);
+        values.push(state.xpByDay[key] || 0);
+      }
+      const ctx1 = $("#xpLine");
+      if (lineChart) lineChart.destroy();
+      lineChart = new Chart(ctx1, {
+        type: "line",
+        data: {
+          labels: days,
+          datasets: [{
+            label: "XP",
+            data: values,
+            borderColor: "#7c3aed",
+            backgroundColor: "rgba(124,58,237,0.25)",
+            tension: 0.35,
+            fill: true,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: "rgba(150,150,150,0.08)" } },
+            y: { beginAtZero: true, grid: { color: "rgba(150,150,150,0.08)" } }
+          }
+        }
+      });
+
+      const ctx2 = $("#typePie");
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(ctx2, {
+        type: "pie",
+        data: {
+          labels: ["Physique","Intelligence","Créativité"],
+          datasets: [{
+            data: [state.xpByType.physique || 0, state.xpByType.intelligence || 0, state.xpByType.creativite || 0],
+            backgroundColor: ["#22c55e","#3b82f6","#f43f5e"]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      // Quote refresh
+      $("#quote").textContent = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+    }
+
+    function renderAdvancedStats() {
+      const daysActive = Object.keys(state.xpByDay).length;
+      $("#statActiveDays").textContent = daysActive;
+
+      // % jours actifs: sur les 30 derniers jours
+      let activeLast30 = 0;
+      for (let i=0;i<30;i++) {
+        const k = todayKey(new Date(Date.now() - i*DAY_MS));
+        if (state.xpByDay[k] > 0) activeLast30++;
+      }
+      const pct = Math.round((activeLast30/30)*100);
+      $("#statActivePct").textContent = pct + "%";
+
+      $("#statTotalQuests").textContent = state.history.length;
+      const byDayCounts = {};
+      const byDayXp = {};
+      for (const h of state.history) {
+        byDayCounts[h.date] = (byDayCounts[h.date]||0)+1;
+        byDayXp[h.date] = (byDayXp[h.date]||0)+h.xp + (state.xpByDay[h.date]?0:0); // base only
+      }
+      const daysTracked = Math.max(1, Object.keys(state.xpByDay).length || 1);
+      const avgQuests = (state.history.length / daysTracked).toFixed(2);
+      $("#statAvgQuests").textContent = avgQuests;
+
+      const sumXpBase = Object.values(state.xpByDay).reduce((a,b)=>a+b,0);
+      const avgXp = Math.round(sumXpBase / Math.max(1, Object.keys(state.xpByDay).length || 1));
+      $("#statAvgXp").textContent = avgXp;
+
+      // Best days
+      const bestQ = Object.entries(byDayCounts).sort((a,b)=>b[1]-a[1])[0];
+      $("#statBestDayQuests").textContent = bestQ ? `${bestQ[0]} • ${bestQ[1]} quêtes` : "N/A";
+
+      const bestXp = Object.entries(state.xpByDay).sort((a,b)=>b[1]-a[1])[0];
+      $("#statBestDayXp").textContent = bestXp ? `${bestXp[0]} • ${bestXp[1]} XP` : "N/A";
+    }
+
+    function renderTopQuests() {
+      const wrap = $("#topQuests");
+      wrap.innerHTML = "";
+      const map = {};
+      for (const h of state.history) {
+        if (!map[h.name]) map[h.name] = { name: h.name, count: 0, xp: 0 };
+        map[h.name].count += 1;
+        map[h.name].xp += h.xp;
+      }
+      const arr = Object.values(map);
+      if (arr.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "Pas encore de classement. Validez des quêtes !";
+        wrap.appendChild(empty);
+        return;
+      }
+      const topByCount = arr.slice().sort((a,b)=> b.count-a.count).slice(0,5);
+      for (const item of topByCount) {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        const left = document.createElement("div");
+        const t = document.createElement("div"); t.className = "title"; t.textContent = item.name;
+        const m = document.createElement("div"); m.className = "meta"; m.textContent = `${item.count}× • ${item.xp} XP`;
+        left.appendChild(t); left.appendChild(m);
+        const medal = document.createElement("div");
+        medal.textContent = "🏅";
+        div.appendChild(left); div.appendChild(medal);
+        wrap.appendChild(div);
+      }
+    }
+
+    function renderHistory(limit = 15) {
+      const list = $("#historyList");
+      list.innerHTML = "";
+      const items = state.history.slice(0, limit);
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "Aucune entrée d'historique pour le moment.";
+        list.appendChild(empty);
+        return;
+      }
+      for (const h of items) {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        const d = document.createElement("div");
+        const t = document.createElement("div");
+        t.className = "title";
+        t.textContent = `${h.name} • +${h.xp} XP`;
+        const m = document.createElement("div");
+        m.className = "meta";
+        m.textContent = `${h.date} • ${h.type}`;
+        d.appendChild(t); d.appendChild(m);
+
+        const undo = document.createElement("button");
+        undo.className = "btn secondary";
+        undo.textContent = "Annuler";
+        undo.addEventListener("click", () => {
+          const idx = undoStack.findIndex(a => a.actionId === h.actionId);
+          if (idx !== -1) { const a = undoStack.splice(idx,1)[0]; undoStack.push(a); }
+          else { undoStack.push({ kind: "completeQuest", actionId: h.actionId, questId: h.id, baseXp: h.xp, date: h.date, type: h.type }); }
+          undoLast();
+        });
+
+        div.appendChild(d);
+        div.appendChild(undo);
+        list.appendChild(div);
+      }
+    }
+
+    function renderPlanning() {
+      const grid = $("#planningGrid");
+      grid.innerHTML = "";
+      // Ensure planning buckets exist
+      for (let i=0;i<7;i++) if (!Array.isArray(state.planning[i])) state.planning[i] = [];
+
+      for (let i=0;i<7;i++) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const head = document.createElement("div"); head.className = "row";
+        const day = document.createElement("h3"); day.textContent = WEEK_DAYS[i];
+        const info = document.createElement("span"); info.className = "muted"; info.textContent = "Gérer les quêtes de ce jour";
+        head.appendChild(day); head.appendChild(info);
+
+        // Assigned list
+        const list = document.createElement("div"); list.className = "list";
+        const assignedIds = state.planning[i] || [];
+        if (assignedIds.length === 0) {
+          const empty = document.createElement("div"); empty.className = "muted"; empty.textContent = "Aucune quête assignée.";
+          list.appendChild(empty);
+        } else {
+          for (const id of assignedIds) {
+            const q = questById(id) || { name: id, xp: 0, recurrence: 'hebdomadaire', type: '' };
+            const li = document.createElement("div"); li.className = "list-item";
+            const left = document.createElement("div");
+            const tt = document.createElement("div"); tt.className = "title"; tt.textContent = q.name;
+            const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = `${q.xp || 0} XP • ${q.recurrence || 'hebdomadaire'}`;
+            const tag = document.createElement("span"); tag.className = "pill"; tag.dataset.type = q.type || '';
+            tag.textContent = (q.type === "physique" ? "💪 " : q.type === "intelligence" ? "🧠 " : q.type === "creativite" ? "🎨 " : "") + (q.type || '');
+            left.appendChild(tt); left.appendChild(meta); left.appendChild(tag);
+
+            const remove = document.createElement("button"); remove.className = "btn secondary"; remove.textContent = "Stop";
+            remove.addEventListener("click", () => {
+              toggleQuestInDay(id, i);
+            });
+
+            li.appendChild(left); li.appendChild(remove);
+            list.appendChild(li);
+          }
+        }
+
+        // Add selector to assign weekly quests to this day
+        const controlRow = document.createElement('div'); controlRow.className = 'row'; controlRow.style.marginTop = '8px';
+        const sel = document.createElement('select'); sel.className = 'input';
+        const defaultOpt = document.createElement('option'); defaultOpt.value = ''; defaultOpt.textContent = 'Ajouter une quête existante...'; sel.appendChild(defaultOpt);
+
+        // Build available list from state.quests (not already assigned) + discovery items + dailyChallenge
+        const assignedSet = new Set(state.planning[i] || []);
+        const seenNames = new Set();
+        const available = [];
+
+        // 1) existing quests in state
+        for (const q of state.quests) {
+          if (assignedSet.has(q.id)) continue;
+          available.push({ id: q.id, name: q.name, xp: q.xp, type: q.type, source: 'state' });
+          seenNames.add(q.name);
+        }
+
+        // 2) dailyChallenge (if present and not done and not already assigned)
+        if (state.dailyChallenge && !state.dailyChallenge.done && !assignedSet.has(state.dailyChallenge.id)) {
+          if (!seenNames.has(state.dailyChallenge.name)) {
+            available.push({ id: state.dailyChallenge.id, name: state.dailyChallenge.name, xp: state.dailyChallenge.xp, type: state.dailyChallenge.type, source: 'daily' });
+            seenNames.add(state.dailyChallenge.name);
+          }
+        }
+
+        // 3) discoveryData (static quickCollection items) — avoid duplicates by name
+        if (Array.isArray(discoveryData)) {
+          discoveryData.forEach((d, idx) => {
+            if (seenNames.has(d.name)) return;
+            // use synthetic id for discovery items
+            available.push({ id: `__disc__${idx}`, name: d.name, xp: d.xp, type: d.type, source: 'discovery', discIndex: idx });
+            seenNames.add(d.name);
+          });
+        }
+
+        for (const item of available) {
+          const o = document.createElement('option'); o.value = item.id; o.textContent = `${item.name} • ${item.xp || 0} XP` + (item.source === 'discovery' ? ' (Découverte)' : '');
+          sel.appendChild(o);
+        }
+        const addBtn = document.createElement('button'); addBtn.className = 'btn'; addBtn.textContent = 'Ajouter';
+        addBtn.addEventListener('click', () => {
+          const val = sel.value;
+          if (!val) { toast('Choisissez une quête à ajouter', 'warning'); return; }
+          // If it's a discovery synthetic id, create a new quest in state then assign
+          if (val.startsWith('__disc__')) {
+            const idx = parseInt(val.replace('__disc__',''), 10);
+            const d = discoveryData[idx];
+            if (!d) { toast('Élément introuvable', 'danger'); return; }
+            const newQ = { id: generateId('q'), name: d.name, xp: d.xp || 0, type: d.type || 'physique', recurrence: 'hebdomadaire', done: false, lastCompleted: null };
+            state.quests.push(newQ);
+            if (!state.planning[i]) state.planning[i] = [];
+            state.planning[i].push(newQ.id);
+            saveProfile(currentProfile, state);
+            renderPlanning(); renderTodayQuests(); toast(`Quête créée et ajoutée: ${d.name}`);
+            return;
+          }
+
+          // Otherwise it's an existing id (state quest or dailyChallenge)
+          const id = val;
+          if (!state.planning[i]) state.planning[i] = [];
+          if (!state.planning[i].includes(id)) state.planning[i].push(id);
+          saveProfile(currentProfile, state);
+          renderPlanning(); renderTodayQuests(); toast('Quête ajoutée au planning');
+        });
+
+        controlRow.appendChild(sel); controlRow.appendChild(addBtn);
+
+        card.appendChild(head);
+        card.appendChild(list);
+        card.appendChild(controlRow);
+        grid.appendChild(card);
+      }
+    }
+
+    function highlightInPlanning(questId) {
+      const buttons = $$("#planningGrid .list-item .btn");
+      for (const b of buttons) {
+        const label = b.parentElement.querySelector(".title")?.textContent || "";
+        if (questById(questId)?.name === label) {
+          b.scrollIntoView({ behavior: "smooth", block: "center" });
+          b.style.boxShadow = "0 0 0 4px rgba(6,182,212,0.5)";
+          setTimeout(()=> b.style.boxShadow = "", 1200);
+          break;
+        }
+      }
+    }
+
+    function renderAll() {
+      applyTheme(state.theme || "dark");
+      ensureDailyChallenge();
+      renderProfile();
+      renderDailyChallenge();
+      renderTodayQuests();
+      renderAllQuests();
+      renderDiscovery();
+      renderAchievements();
+      renderStats();
+      renderPlanning();
+      renderHistory(historyExpanded ? 9999 : 15);
+      checkAchievements();
+    }
+
+    // ============ Tabs ============
+    function switchTab(name) {
+      $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      $$(".tab-panel").forEach(p => p.hidden = (p.id !== "tab-" + name));
+      if (name === "stats") renderStats();
+    }
+
+    // ============ Event Listeners ============
+    $("#themeToggle").addEventListener("click", () => {
+      state.theme = (state.theme === "dark" ? "light" : "dark");
+      saveProfile(currentProfile, state);
+      applyTheme(state.theme);
+    });
+
+    $("#displayName").addEventListener("change", (e) => {
+      const newName = (e.target.value || "").trim();
+      if (!newName) return;
+      // Rename profile key if different from current profile name and not used
+      if (newName !== currentProfile && !profiles.includes(newName)) {
+        const oldKey = keyForProfile(currentProfile);
+        const data = loadProfile(currentProfile);
+        data.name = newName;
+        localStorage.setItem(keyForProfile(newName), JSON.stringify(data));
+        localStorage.removeItem(oldKey);
+        profiles = profiles.map(p => p === currentProfile ? newName : p);
+        setProfiles(profiles);
+        currentProfile = newName;
+        state = data;
+        populateProfileSelect();
+      } else {
+        state.name = newName;
+      }
+      saveProfile(currentProfile, state);
+      renderProfile();
+      toast("Nom / pseudo mis à jour ✍️");
+    });
+
+    $("#addQuestBtn").addEventListener("click", () => {
+      const name = $("#questName").value.trim();
+      const xp = parseInt($("#questXp").value, 10) || 0;
+      const type = $("#questType").value;
+      const day = $("#questDay").value;
+      let recurrence = "quotidienne";
+      if (day === "ponctuelle") recurrence = "ponctuelle";
+      else if (day !== "quotidienne") recurrence = "hebdomadaire";
+      if (!name || xp <= 0) { toast("Nom ou XP invalide", "danger"); return; }
+  const q = { id: generateId("q"), name, xp, type, recurrence, done: false };
+  if (recurrence === "quotidienne" || recurrence === "hebdomadaire") q.lastCompleted = null;
+  state.quests.push(q);
+      // Si la quête est hebdomadaire, l'associer au jour choisi dans le planning
+      if (recurrence === "hebdomadaire") {
+        const idx = parseInt(day, 10);
+        if (!state.planning[idx]) state.planning[idx] = [];
+        state.planning[idx].push(q.id);
+      }
+      saveProfile(currentProfile, state);
+      $("#questName").value = "";
+      $("#questXp").value = "20";
+      renderAll();
+      toast("Quête ajoutée ➕");
+    });
+
+    $("#clearCompletedBtn").addEventListener("click", () => {
+      const before = state.quests.length;
+      state.quests = state.quests.filter(q => !(q.recurrence === "ponctuelle" && q.done));
+      for (const d in state.planning) state.planning[d] = (state.planning[d] || []).filter(id => state.quests.some(q => q.id === id));
+      saveProfile(currentProfile, state);
+      renderAll();
+      const removed = before - state.quests.length;
+      toast(removed > 0 ? `Nettoyé: ${removed} quête(s) ponctuelle(s)` : "Rien à nettoyer", removed>0?"success":"warning");
+    });
+
+    $("#completeAllToday").addEventListener("click", () => {
+      const list = filteredQuests(questsForToday());
+      const items = state.dailyChallenge && !state.dailyChallenge.done ? [state.dailyChallenge, ...list] : list;
+      if (items.length === 0) { toast("Aucune quête à valider aujourd’hui", "warning"); return; }
+      items.forEach(q => completeQuest(q));
+    });
+
+    $("#undoBtn").addEventListener("click", undoLast);
+
+    $("#exportBtn").addEventListener("click", exportAll);
+    $("#importInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) importAll(file);
+      e.target.value = "";
+    });
+    $("#resetBtn").addEventListener("click", resetCurrent);
+
+    $("#searchInput").addEventListener("input", () => { renderDailyChallenge(); renderTodayQuests(); renderAllQuests(); });
+    $("#filterType").addEventListener("change", () => { renderDailyChallenge(); renderTodayQuests(); renderAllQuests(); });
+
+    $$(".tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    let historyExpanded = false;
+    $("#toggleHistoryBtn").addEventListener("click", () => {
+      historyExpanded = !historyExpanded;
+      $("#toggleHistoryBtn").textContent = historyExpanded ? "Voir moins" : "Voir plus";
+      renderHistory(historyExpanded ? 9999 : 15);
+    });
+
+    $("#newQuoteBtn").addEventListener("click", () => {
+      $("#quote").textContent = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+    });
+
+    // Quick quest buttons
+    // quick completion helper: create a ponctuelle quest, add it and complete it
+    function completeQuickQuest(name, xp, type) {
+      const quest = { id: generateId("q"), name, xp, type, recurrence: "ponctuelle", done: false };
+      state.quests.push(quest);
+      saveProfile(currentProfile, state);
+      completeQuest(quest);
+    }
+
+    const quickMap = {
+      sport: { name: "Sport 30 min", xp: 40, type: "physique" },
+      lecture: { name: "Lecture 20 min", xp: 25, type: "intelligence" },
+      meditation: { name: "Méditation 10 min", xp: 20, type: "creativite" },
+      revision: { name: "Révision 30 min", xp: 30, type: "intelligence" },
+      hydratation: { name: "Hydratation (8 verres)", xp: 15, type: "physique" }
+    };
+    $$('[data-quick]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-quick");
+        const q = quickMap[key];
+        if (!q) return;
+        const quest = { id: generateId("q"), name: q.name, xp: q.xp, type: q.type, recurrence: "quotidienne", done: false };
+        state.quests.push(quest);
+        saveProfile(currentProfile, state);
+        renderAll();
+        toast(`Quête rapide ajoutée: ${q.name}`);
+      });
+    });
+
+    // ===== Discovery: build, filter, sort and render quick collection =====
+    let discoveryData = [];
+    function buildDiscoveryData() {
+      discoveryData = [];
+      const nodes = $$("#quickCollection .list-item");
+      for (const node of nodes) {
+        const name = node.querySelector('.title')?.textContent?.trim() || '';
+        const meta = node.querySelector('.meta')?.textContent || '';
+        const xpMatch = meta.match(/(\d+)\s*XP/);
+        const xp = xpMatch ? parseInt(xpMatch[1], 10) : 0;
+        const pill = node.querySelector('.pill');
+        const type = pill?.dataset.type || '';
+        discoveryData.push({ name, xp, type });
+      }
+    }
+
+    function renderDiscovery() {
+      const wrap = $("#quickCollection");
+      if (!wrap) return;
+      const term = ($("#discoverySearch")?.value || '').toLowerCase().trim();
+      const typeFilter = ($("#discoveryFilterType")?.value || '').trim();
+      const sortMode = ($("#discoverySortXp")?.value || '');
+
+      let items = discoveryData.slice();
+      if (typeFilter) items = items.filter(i => i.type === typeFilter);
+      if (term) items = items.filter(i => i.name.toLowerCase().includes(term));
+      if (sortMode === 'xp-desc') items.sort((a,b) => b.xp - a.xp);
+      else if (sortMode === 'xp-asc') items.sort((a,b) => a.xp - b.xp);
+
+      wrap.innerHTML = '';
+      if (items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'Aucune quête trouvée.';
+        wrap.appendChild(empty);
+        return;
+      }
+
+      for (const it of items) {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="title">${it.name}</div><div class="meta">${it.xp} XP</div>`;
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.dataset.type = it.type;
+        pill.textContent = (it.type === 'physique' ? '💪 ' : it.type === 'intelligence' ? '🧠 ' : '🎨 ') + (it.type || '');
+        left.appendChild(pill);
+
+        const btn = document.createElement('button');
+        btn.className = 'btn success';
+        btn.textContent = 'Valider';
+        btn.addEventListener('click', () => {
+          completeQuickQuest(it.name, it.xp, it.type);
+        });
+
+        div.appendChild(left);
+        div.appendChild(btn);
+        wrap.appendChild(div);
+      }
+    }
+
+    // Wire discovery controls
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.id === 'discoverySearch')) renderDiscovery();
+    });
+    $("#discoveryFilterType")?.addEventListener('change', renderDiscovery);
+    $("#discoverySortXp")?.addEventListener('change', renderDiscovery);
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault(); undoLast();
+      } else if (e.key === "/") {
+        e.preventDefault(); $("#searchInput").focus();
+      }
+    });
+
+    // Profiles
+    function createProfile() {
+      const name = prompt("Nom du nouveau profil / pseudo ?", "Héros " + (profiles.length+1));
+      if (!name) return;
+      if (profiles.includes(name)) { toast("Ce nom existe déjà", "danger"); return; }
+      profiles.push(name);
+      setProfiles(profiles);
+      const data = defaultData(name);
+      saveProfile(name, data);
+      currentProfile = name;
+      state = data;
+      populateProfileSelect();
+      renderAll();
+      toast("Profil créé ➕");
+    }
+    function quickLogin() {
+      if (profiles.length === 0) return;
+      const name = prompt("Entrer le pseudo du profil à ouvrir (ou laissez vide pour créer)", "");
+      if (!name) { createProfile(); return; }
+      if (!profiles.includes(name)) { toast("Profil introuvable. Création...", "warning"); profiles.push(name); setProfiles(profiles); saveProfile(name, defaultData(name)); }
+      currentProfile = name;
+      state = loadProfile(currentProfile);
+      populateProfileSelect();
+      renderAll();
+      toast(`Connecté: ${currentProfile} ⚡`);
+    }
+    function deleteProfile() {
+      if (profiles.length <= 1) { toast("Au moins un profil est requis", "warning"); return; }
+      if (!confirm(`Supprimer le profil "${currentProfile}" ?`)) return;
+      localStorage.removeItem(keyForProfile(currentProfile));
+      profiles = profiles.filter(p => p !== currentProfile);
+      setProfiles(profiles);
+      currentProfile = profiles[0];
+      state = loadProfile(currentProfile);
+      populateProfileSelect();
+      renderAll();
+      toast("Profil supprimé 🗑️", "warning");
+    }
+
+    $("#newProfileBtn").addEventListener("click", createProfile);
+    $("#quickLoginBtn").addEventListener("click", quickLogin);
+    $("#deleteProfileBtn").addEventListener("click", deleteProfile);
+    $("#profileSelect").addEventListener("change", (e) => {
+      currentProfile = e.target.value;
+      state = loadProfile(currentProfile);
+      applyTheme(state.theme || "dark");
+      renderAll();
+      toast(`Profil: ${currentProfile}`);
+    });
+
+    // Tabs initial hash
+    if (location.hash.startsWith("#tab-")) switchTab(location.hash.replace("#tab-",""));
+
+    // ============ Apple Music Modal & Inline ============
+    // Apple Music playlists (exemples, à personnaliser)
+    const playlists = [
+      "https://embed.music.apple.com/fr/playlist/rap-francais-2025-hit-rap-fr-2025-playlist-rap/pl.2e90741d7cf3403cbe35deb8295640e7",
+      "https://embed.music.apple.com/fr/playlist/essentiels-rap-fr/pl.4d2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "https://embed.music.apple.com/fr/playlist/essentiels-pop/pl.5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+    ];
+    let playlistIndex = 0;
+    function setMusicIframe(idx) {
+      const iframe = document.querySelector("#musicModal iframe");
+      if (iframe) iframe.src = playlists[idx];
+    }
+    function openMusicModal() {
+      $("#musicModal").style.display = "flex";
+      setMusicIframe(playlistIndex);
+    }
+    function closeMusicModal() {
+      $("#musicModal").style.display = "none";
+    }
+    $("#musicBtn").addEventListener("click", openMusicModal);
+    $("#closeMusic").addEventListener("click", closeMusicModal);
+    $("#closeMusic2").addEventListener("click", closeMusicModal);
+    $("#switchPlaylist").addEventListener("click", () => {
+      playlistIndex = (playlistIndex + 1) % playlists.length;
+      setMusicIframe(playlistIndex);
+    });
+    $("#openMusicInline").addEventListener("click", openMusicModal);
+
+    // ============ Install / PWA ============
+    (function injectManifest(){
+      const manifest = {
+        name: "QuestRPG",
+        short_name: "QuestRPG",
+        description: "Progression personnelle gamifiée",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0b0f19",
+        theme_color: "#111827",
+        icons: [
+          { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Crect width='256' height='256' rx='50' fill='%237c3aed'/%3E%3Ctext x='50%25' y='54%25' font-size='140' text-anchor='middle' dominant-baseline='middle' fill='white'%3E🎮%3C/text%3E%3C/svg%3E", sizes: "256x256", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("link"); link.rel = "manifest"; link.href = url;
+      document.head.appendChild(link);
+      window.addEventListener("beforeunload", () => URL.revokeObjectURL(url));
+    })();
+
+    (function registerSW(){
+      if (!("serviceWorker" in navigator)) return;
+      const swCode = `
+self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('activate', e => { clients.claim(); });
+self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))); });
+      `;
+      const blob = new Blob([swCode], {type:"text/javascript"});
+      const url = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(url).catch(()=>{});
+      window.addEventListener("beforeunload", () => URL.revokeObjectURL(url));
+    })();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      $("#installBtn").style.display = "inline-flex";
+      $("#installBtn").textContent = "Installer";
+    });
+    $("#installBtn").addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!deferredPrompt) { toast("Installation non disponible", "warning"); return; }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      toast(outcome === "accepted" ? "Installation lancée 📲" : "Installation annulée", outcome==="accepted"?"success":"warning");
+    });
+
+    // ============ Init ============
+    function initialSetup() {
+      populateProfileSelect();
+      state = loadProfile(currentProfile);
+      applyTheme(state.theme || "dark");
+
+      // Ensure defaults for older data
+      state.achievements = state.achievements?.length ? state.achievements : JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS));
+      state.xpByType = state.xpByType || { physique: 0, intelligence: 0, creativite: 0 };
+      state.planning = state.planning || {};
+      // Migrate legacy prefilled planning only if it exactly matches the known old mapping
+      try {
+        const legacy = { 0: ["q1","q2","q4"], 1: ["q1","q3","q4"], 2: ["q1","q2","q4"], 3: ["q1","q3","q4"], 4: ["q1","q2","q4"], 5: ["q2","q4"], 6: ["q1","q4"] };
+        if (JSON.stringify(state.planning) === JSON.stringify(legacy)) {
+          state.planning = { 0:[], 1:[], 2:[], 3:[], 4:[], 5:[], 6:[] };
+        }
+      } catch (e) { /* ignore migration errors */ }
+      state.createdAt = state.createdAt || todayKey();
+      saveProfile(currentProfile, state);
+
+      // Build discovery dataset from static markup then render everything
+      buildDiscoveryData();
+      renderAll();
+    }
+    document.addEventListener("DOMContentLoaded", initialSetup);
+  </script>
+</body>
+</html>
+```
